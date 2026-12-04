@@ -32,7 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $idu   = (int)($_POST['id_user'] ?? 0);
         $nama  = trim($_POST['nama_lengkap'] ?? '');
         $email = strtolower(trim($_POST['email'] ?? ''));
-        $hp    = trim($_POST['no_hp'] ?? '') ?: null;
+        $hpRaw = trim($_POST['no_hp'] ?? '');
+        $hp    = $hpRaw !== '' ? $hpRaw : null;
         $role  = $_POST['role'] ?? '';
         $tipe  = $_POST['tipe_member'] ?? '';
         $pass  = $_POST['password'] ?? '';
@@ -41,6 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $err = '';
         if ($nama === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $err = 'Nama dan email yang valid wajib diisi.';
+        } elseif ($hpRaw !== '' && !preg_match('/^[0-9]{8,15}$/', $hpRaw)) {
+            $err = 'No. HP harus berupa angka saja (8-15 digit).';
         } elseif (!in_array($role, $roleList, true) || !in_array($tipe, $tipeList, true)) {
             $err = 'Role atau tipe member tidak valid.';
         } elseif (($idu === 0 || $pass !== '') && strlen($pass) < 6) {
@@ -94,7 +97,17 @@ if ($aksi === 'tambah' || $aksi === 'edit') {
         <input type="hidden" name="id_user" value="<?= (int)$u['id_user'] ?>">
         <label>Nama Lengkap</label><input name="nama_lengkap" required value="<?= e($u['nama_lengkap']) ?>">
         <label>Email</label><input type="email" name="email" required value="<?= e($u['email']) ?>">
-        <label>No. HP</label><input name="no_hp" value="<?= e($u['no_hp']) ?>">
+        <label>No. HP</label>
+        <input
+          type="text"
+          name="no_hp"
+          inputmode="numeric"
+          pattern="[0-9]{8,15}"
+          maxlength="15"
+          title="Masukkan 8-15 digit angka saja"
+          value="<?= e($u['no_hp']) ?>"
+          oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+        >
         <label>Role</label>
         <select name="role">
           <?php foreach ($roleList as $r): ?><option value="<?= $r ?>" <?= $u['role'] === $r ? 'selected' : '' ?>><?= ucfirst($r) ?></option><?php endforeach; ?>
