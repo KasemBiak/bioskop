@@ -28,7 +28,12 @@ require __DIR__ . '/includes/header.php';
   </div>
   <div style="flex:1;min-width:260px">
     <h1><?= e($f['judul']) ?></h1>
-    <p><span class="badge"><?= e($f['genre']) ?></span> <span class="badge"><?= e($f['rating_usia']) ?></span> <span class="badge"><?= (int)$f['durasi_menit'] ?> menit</span></p>
+    <p>
+      <span class="badge"><?= e($f['genre']) ?></span>
+      <span class="badge"><?= e($f['rating_usia']) ?></span>
+      <span class="badge"><?= (int)$f['durasi_menit'] ?> menit</span>
+      <span class="badge"><?= e(str_replace('_', ' ', $f['status_tayang'])) ?></span>
+    </p>
     <p><?= nl2br(e($f['sinopsis'] ?: 'Sinopsis belum tersedia.')) ?></p>
   </div>
 </div>
@@ -49,9 +54,13 @@ require __DIR__ . '/includes/header.php';
           <span class="muted">(sisa <?= (int)$j['sisa'] ?> kursi)</span>
         </div>
         <?php if ($role === 'penonton'): ?>
-          <?php if ((int)$j['sisa'] > 0): ?>
+          <?php if ($f['status_tayang'] !== 'sedang_tayang'): ?>
+            <span class="badge"><?= e(str_replace('_', ' ', $f['status_tayang'])) ?></span>
+          <?php elseif ((int)$j['sisa'] > 0): ?>
             <a class="btn small" href="<?= BASE_URL ?>/penonton/pesan.php?jadwal=<?= (int)$j['id_jadwal'] ?>">Pilih Kursi</a>
-          <?php else: ?><span class="badge">Penuh</span><?php endif; ?>
+          <?php else: ?>
+            <span class="badge">Penuh</span>
+          <?php endif; ?>
         <?php elseif (!$role): ?>
           <a class="btn small" href="<?= BASE_URL ?>/auth/login.php">Masuk untuk memesan</a>
         <?php endif; ?>
