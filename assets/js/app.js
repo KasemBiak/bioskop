@@ -24,3 +24,24 @@ document.querySelectorAll('form[data-confirm]').forEach(function (f) {
   });
   start();
 })();
+
+// Tombol lihat/sembunyikan password untuk semua input password
+document.querySelectorAll('input[type="password"]').forEach(function (input) {
+  var wrap = document.createElement('div');
+  wrap.className = 'pw-wrap';
+  input.parentNode.insertBefore(wrap, input);
+  wrap.appendChild(input);
+
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'pw-toggle';
+  btn.textContent = 'Lihat';
+  btn.setAttribute('aria-label', 'Tampilkan password');
+  btn.addEventListener('click', function () {
+    var tampil = input.type === 'password';
+    input.type = tampil ? 'text' : 'password';
+    btn.textContent = tampil ? 'Sembunyikan' : 'Lihat';
+    btn.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
+  });
+  wrap.appendChild(btn);
+});

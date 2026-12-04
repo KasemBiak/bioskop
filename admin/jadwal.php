@@ -38,6 +38,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stu = $pdo->prepare('SELECT 1 FROM studios WHERE id_studio = ?');
         $stu->execute([$idStu]);
 
+        // Saat edit: jika tanggal dan jam mulai tidak diubah, boleh lolos (misal hanya ganti harga)
+        $tidakBerubah = false;
+        if ($idj) {
+            $lama = $pdo->prepare('SELECT tanggal_tayang, jam_mulai FROM jadwal_tayang WHERE id_jadwal = ?');
+            $lama->execute([$idj]);
+            $lama = $lama->fetch();
+            $tidakBerubah = $lama && $lama['tanggal_tayang'] === $tgl && $lama['jam_mulai'] === $mulai;
+        }
+
         $err = '';
         $d = explode('-', $tgl);
         if (!$film || !$stu->fetch()) {
@@ -48,6 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $err = 'Jam mulai wajib diisi.';
         } elseif ($harga < 0) {
             $err = 'Harga tiket tidak valid.';
+        } elseif (!$tidakBerubah && strtotime($tgl . ' ' . $mulai) <= time()) {
+            $err = 'Jadwal tidak boleh di masa lalu. Pilih tanggal dan jam yang belum lewat.';
         } else {
             // Jam selesai kosong => otomatis dari durasi film
             $selesai = $selesai === '' ? date('H:i:s', strtotime($mulai) + $film['durasi_menit'] * 60) : jam_penuh($selesai);
@@ -115,7 +126,7 @@ if ($aksi === 'tambah' || $aksi === 'edit') {
             <option value="<?= (int)$s['id_studio'] ?>" <?= (int)$j['id_studio'] === (int)$s['id_studio'] ? 'selected' : '' ?>><?= e($s['nama_studio']) ?></option>
           <?php endforeach; ?>
         </select>
-        <label>Tanggal Tayang</label><input type="date" name="tanggal_tayang" required value="<?= e($j['tanggal_tayang']) ?>">
+        <label>Tanggal Tayang</label><input type="date" name="tanggal_tayang" required value="<?= e($j['tanggal_tayang']) ?>" <?= $aksi === 'tambah' ? 'min="' . date('Y-m-d') . '"' : '' ?>>
         <label>Jam Mulai</label><input type="time" name="jam_mulai" required value="<?= e(substr($j['jam_mulai'], 0, 5)) ?>">
         <label>Jam Selesai (kosongkan = otomatis dari durasi film)</label><input type="time" name="jam_selesai" value="<?= e(substr($j['jam_selesai'], 0, 5)) ?>">
         <label>Harga Tiket (Rp)</label><input type="number" name="harga_tiket" min="0" step="1000" required value="<?= e((int)$j['harga_tiket']) ?>">
